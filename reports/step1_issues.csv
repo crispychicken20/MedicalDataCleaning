@@ -1,0 +1,5 @@
+line,column,value,problem
+147,sex,femle,invalid category
+264,charges,,missing/blank
+264,region,24869.8368,invalid category
+583,(row),,duplicate of line197

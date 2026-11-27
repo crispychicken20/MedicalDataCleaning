@@ -1,16 +1,19 @@
 
 # Using step 1 we want to investigate and read the raw insurance dataset
 
-set -euo piepfail
+#!/usr/bin/env bash
 
-RAW="${1:`$ROOT/data/raw/team5_corrupted_insurance.csv}"
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+RAW="${1:-$ROOT/data/raw/team5_corrupted_insurance.csv}"
 OUT_DIR="$ROOT/reports"
 ISSUES="$OUT_DIR/step1_issues.csv"
-EXPECTED_HEADER="age,sex,bmi,children,smoker,regioncharges"
+EXPECTED_HEADER="age,sex,bmi,children,smoker,region,charges"
 
 
 
-if [[ ! -f "$RAW"]]: then
+if [[ ! -f "$RAW" ]]; then
     echo "ERROR: input file not found: $RAW" >&2
     exit 1
 fi
@@ -19,9 +22,8 @@ mkdir -p "$OUT_DIR"
 
 echo "=== Overview =="
 echo "$RAW"
-file "$RAW:
-if grep -q $'\r' "$RAW"; then echo "Line endings: Windows (CRLF)"; else echo
-"Line endings: Unix (LF)"; fi
+file "$RAW"
+if grep -q $'\r' "$RAW"; then echo "Line endings: Windows (CRLF)"; else echo "Line endings: Unix (LF)"; fi
 
 header="$(head -n 1 "$RAW" | tr -d '\r')"
 if [[ "$header" != "$EXPECTED_HEADER" ]]; then
@@ -39,20 +41,20 @@ awk -F',' '
         if (NF != 7) { print NR ".(row).," "wrong number of fields (" NF ")"; next }
 
         split("age sex bmi children smoker region charges", name, " ")
-        for(i = 1; i <= 7; i++)
-            if ($i == " ") print NR "," name[i] ",," "missing/blank"
-            else if ($i - /^ | $/) print NR "," name[i] "," $i ",extra whitespace"
-
+        for (i = 1; i <= 7; i++) {
+            if ($i == "") print NR "," name[i] ",," "missing/blank"
+            else if ($i ~ /^ | $/) print NR "," name[i] "," $i ",extra whitespace"
         }
 
+
         # Categorical checks
-        if ($2 != "" && $2 != /^(male|female)$/) print NR ",sex," $2 ",invalid category"
-        if ($5 != "" && $5 != /^(yes|no)$/) print NR ",smoker," $5 ",invalid category"
-        if ($6 != "" && $6 != /^(northeast|northwest|southeast|southwest)$/) print NR ",region," $6 ",invalid category"
+        if ($2 != "" && $2  !~ /^(male|female)$/) print NR ",sex," $2 ",invalid category"
+        if ($5 != "" && $5  !~ /^(yes|no)$/) print NR ",smoker," $5 ",invalid category"
+        if ($6 != "" && $6  !~ /^(northeast|northwest|southeast|southwest)$/) print NR ",region," $6 ",invalid category"
 
         #Numeric views for ints in # of children, age and decimals for bmi/charges
-        check_sum($1, "age",   "^[0-9]+$",     18, 100)
-        check_sum($3, "bmi",   "^[0-9]+(\\.[0-9]+)?$", 0, 200000)
+        check_num($1, "age",   "^[0-9]+$",     18, 100)
+        check_num($3, "bmi",   "^[0-9]+(\\.[0-9]+)?$", 0, 200000)
 
         if ($0 in seen) print NR ",(row),," "duplicate of line" seen[$0]
         else seen[$0] = NR
@@ -61,14 +63,14 @@ awk -F',' '
     }
     function check_num(v, column, pattern, low, high) {
         if(v == "") return
-        if (v != pattern)       print NR "," column "," v ",out of range (" low  "-" hi ")"
+        if (v  !~ pattern)       print NR "," column "," v ",out of range (" low  "-" hi ")"
     
     
     }
     END { print "Records checked: " records > "/dev/stderr" }
 ' "$RAW" >> "$ISSUES"
 
-count=#(( $(wc -l < "$ISSUES") - 1 ))
+count=$(( $(wc -l < "$ISSUES") - 1 ))
 echo
 echo "=== Issues: $count (saved to $ISSUES) ==="
 column -s, -t "$ISSUES" 2>/dev/null || cat "$ISSUES"
