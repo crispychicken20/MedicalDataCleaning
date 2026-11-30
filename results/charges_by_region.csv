@@ -1,0 +1,5 @@
+region,count,avg_charges,min_charges,max_charges
+southeast,364,14735.41,1121.87,63770.43
+northeast,322,13393.58,1694.80,58571.07
+northwest,324,12450.84,1621.34,60021.40
+southwest,325,12346.94,1241.57,52590.83

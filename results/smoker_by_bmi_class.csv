@@ -1,0 +1,9 @@
+smoker,bmi_class,count,avg_charges
+no,obese,561,8855.53
+no,overweight,311,8265.01
+no,healthy,175,7685.66
+no,underweight,15,5532.99
+yes,obese,145,41557.99
+yes,overweight,74,22495.87
+yes,healthy,49,19841.66
+yes,underweight,5,18809.82

@@ -1,0 +1,5 @@
+line	action	reason	record
+147	corrected	sex femle -> female	29,femle,38.83,3,no,southeast,5138.2567
+264	rejected	region invalid (24869.8368); charges missing; 	52,male,24.32,3,yes,24869.8368,
+537	rejected	bmi out of range 10-70 (228.025); 	38,male,228.025,1,no,northeast,6067.12675
+583	duplicate	same as line 197	19,male,30.59,0,no,northwest,1639.5631
