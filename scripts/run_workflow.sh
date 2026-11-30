@@ -1,15 +1,7 @@
 #!/usr/bin/env bash
-# Step 4: Robust Workflow for the Team 5 medical insurance dataset.
-# Reruns everything from the raw corrupted file: checks, cleaning, analysis.
-#
-# Usage (from the repository root):
-#   bash scripts/run_workflow.sh data/raw/team5_corrupted_insurance.csv
-#
-# Exit status:
-#   0  success
-#   1  the data broke an assumption (bad header, raw file changed, too many rejects)
-#   2  usage problem (wrong argument count, wrong directory, input missing)
-#   3  input exists but cannot be read
+# step 4: reruns the whole workflow from the raw file
+# usage: bash scripts/run_workflow.sh data/raw/team5_corrupted_insurance.csv
+# exit codes: 0 ok, 1 bad data, 2 usage error, 3 cannot read input
 
 set -euo pipefail
 
@@ -42,7 +34,7 @@ printf 'Starting run at %s\n' "$(date -Is)"
 printf 'Input: %s\n' "$input"
 printf 'Reject limit: %s%%\n' "$max_reject_pct"
 
-# Record run metadata (deck 19: provenance)
+# save info about this run
 {
   printf 'started_at\t%s\n' "$(date -Is)"
   printf 'script\t%s\n' "$0"
@@ -52,9 +44,7 @@ printf 'Reject limit: %s%%\n' "$max_reject_pct"
   printf 'shell\t%s\n' "$BASH_VERSION"
 } > logs/run-$stamp.info.tsv
 
-# ---------------------------------------------------------------
-# Stage 0: preflight checks on the input
-# ---------------------------------------------------------------
+# stage 0: check the input file
 printf '\n== Stage 0: preflight ==\n'
 
 if [[ ! -e "$input" ]]; then
@@ -69,8 +59,7 @@ fi
 
 file "$input"
 
-# The raw file must never change. The first run records its checksum;
-# every later run checks it.
+# save a checksum of the raw file on the first run, check it on later runs
 if [[ -e "$manifest" ]]; then
   if sha256sum -c "$manifest"; then
     printf 'Raw file matches %s\n' "$manifest"
@@ -98,12 +87,8 @@ if [[ "$raw_records" == "0" ]]; then
 fi
 printf 'Raw records: %s\n' "$raw_records"
 
-# ---------------------------------------------------------------
-# Stage 1: validate, correct and clean
-# Good rows go to stdout. Every change or rejection goes to stderr,
-# which is saved as the audit file (deck 13: send bad records to a
-# separate audit file instead of dropping them silently).
-# ---------------------------------------------------------------
+# stage 1: clean the data
+# good rows go to the clean file, bad or changed rows go to the audit file
 printf '\n== Stage 1: validate and clean ==\n'
 
 clean_tmp="${clean}.tmp.$$"
@@ -130,7 +115,7 @@ awk -F, '
     smoker = tolower($5)
     region = tolower($6)
 
-    # Known typo found in Step 1 (line 147). Only this exact value is fixed.
+    # fix the femle typo found in step 1
     if (sex == "femle") {
       sex = "female"
       print NR "\tcorrected\tsex femle -> female\t" $0 > "/dev/stderr"
@@ -159,7 +144,7 @@ awk -F, '
     }
     seen[row] = NR
 
-    # Derived fields: age bands by decade, CDC adult BMI classes
+    # add age band and bmi class columns
     band = "18-29"
     if ($1 >= 30) band = "30-39"
     if ($1 >= 40) band = "40-49"
@@ -174,9 +159,7 @@ awk -F, '
   }
 ' "$input" > "$clean_tmp" 2> "$audit_tmp"
 
-# ---------------------------------------------------------------
-# Stage 2: reconcile counts and check the reject rate
-# ---------------------------------------------------------------
+# stage 2: make sure every row is accounted for
 printf '\n== Stage 2: reconcile ==\n'
 
 clean_records=$(awk 'END { print NR - 1 }' "$clean_tmp")
@@ -205,14 +188,8 @@ printf 'Wrote %s and %s\n' "$clean" "$audit"
 printf '\nAudit:\n'
 cat "$audit"
 
-# ---------------------------------------------------------------
-# Stage 3: analysis
-# One summary per grouping column: count, average, min and max charges.
-# Averages use sum and count (deck 21: averages do not combine).
-# Clean columns: 1 age, 2 sex, 3 bmi, 4 children, 5 smoker, 6 region,
-# 7 age_band, 8 bmi_class, 9 charges. cut keeps file order, so the
-# grouping column always comes out before charges.
-# ---------------------------------------------------------------
+# stage 3: average, min and max charges for each group
+# charges is column 9 in the clean file
 printf '\n== Stage 3: analysis ==\n'
 
 for col in 2 4 5 6 7 8; do
@@ -241,7 +218,7 @@ for col in 2 4 5 6 7 8; do
   cat "$out"
 done
 
-# Question: is the smoker gap the same at every BMI class?
+# smoker vs non-smoker charges at each bmi class
 out="$results/smoker_by_bmi_class.csv"
 tmp="${out}.tmp.$$"
 {
@@ -262,7 +239,7 @@ mv "$tmp" "$out"
 printf '\n%s\n' "$out"
 cat "$out"
 
-# Overall summary (deck 13: population standard deviation)
+# overall summary
 out="$results/summary.tsv"
 tmp="${out}.tmp.$$"
 awk -F, '
