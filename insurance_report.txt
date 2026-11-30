@@ -1,0 +1,8 @@
+KNOWN ERROR: sex was mistyped as "femle" rather than "female" so this typo was fixed. Line # 147
+Erroneous record: 29,femle,38.83,3,no,southeast,5138.2567
+KNOWN ERROR: region had the charges value of 24869.8368 while the charges field was empty and the true region was lost. The charges value was moved to the correct field and the region was recovered from the source dataset. Line # 264
+Erroneous record: 52,male,24.32,3,yes,24869.8368,
+KNOWN ERROR: bmi was listed as an uncharacteristically high 228.025. There seems to be an extra 2 at the beginning, which was confirmed by looking at the source dataset. This leading 2 was removed. Line # 537
+Erroneous record: 38,male,228.025,1,no,northeast,6067.12675
+While there is a duplicate record, this same duplicate also shows up in the source dataset. Accordingly, the duplicate is retained. Line # 197 and line # 583
+Duplicate record: 19,male,30.59,0,no,northwest,1639.5631
