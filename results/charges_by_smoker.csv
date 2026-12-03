@@ -1,0 +1,3 @@
+smoker,count,avg_charges,min_charges,max_charges
+yes,273,32076.53,12829.46,63770.43
+no,1062,8442.90,1121.87,36910.61

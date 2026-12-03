@@ -1,0 +1,5 @@
+bmi_class,count,avg_charges,min_charges,max_charges
+obese,706,15572.04,1131.51,63770.43
+overweight,385,11000.29,1252.41,38245.59
+healthy,224,10344.78,1121.87,35069.37
+underweight,20,8852.20,1621.34,32734.19
