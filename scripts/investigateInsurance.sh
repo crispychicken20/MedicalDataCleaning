@@ -54,7 +54,7 @@ awk -F',' '
 
         #Numeric views for ints in # of children, age and decimals for bmi/charges
         check_num($1, "age",   "^[0-9]+$",     18, 100)
-        check_num($3, "bmi",   "^[0-9]+(\\.[0-9]+)?$", 0, 200000)
+        check_num($3, "bmi", "^[0-9]+([.][0-9]+)?$", 10, 70)
 
         if ($0 in seen) print NR ",(row),," "duplicate of line" seen[$0]
         else seen[$0] = NR
@@ -63,8 +63,9 @@ awk -F',' '
     }
     function check_num(v, column, pattern, low, high) {
         if(v == "") return
-        if (v  !~ pattern)       print NR "," column "," v ",out of range (" low  "-" hi ")"
-    
+        if (v  !~ pattern)       print NR "," column "," v ",invalid number"
+        else if (v + 0 < low || v + 0 > high)
+        print NR "," column "," v ",out of range (" low "-" high ")"
     
     }
     END { print "Records checked: " records > "/dev/stderr" }
@@ -78,9 +79,9 @@ column -s, -t "$ISSUES" 2>/dev/null || cat "$ISSUES"
 echo
 echo "=== Category counts"
 for col in 2 5 6; do
-    name=$(echo "$EXPECTED_HEADER" | cut -d, -f$column)
+    name=$(echo "$EXPECTED_HEADER" | cut -d, -f"$col")
     echo "--$name"
-    tail -n +2 "$RAW" | tr -d '\r' | cut -d, -f$column | sort | uniq -c
+    tail -n +2 "$RAW" | tr -d '\r' | cut -d, -f"$col" | sort | uniq -c
 done
 
 exit 0
