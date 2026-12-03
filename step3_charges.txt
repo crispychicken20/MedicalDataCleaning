@@ -1,0 +1,11 @@
+Cleaned records: 1335
+
+Smoker   Records   % of records   Mean charges ($)   % of all charges
+yes          273           20.4           32076.53               49.4
+no          1062           79.6            8442.90               50.6
+
+BMI           Smoker   Records   Mean charges ($)
+below 30      yes          128           21335.82
+below 30      no           501            7980.84
+30 or above   yes          145           41557.99
+30 or above   no           561            8855.53
