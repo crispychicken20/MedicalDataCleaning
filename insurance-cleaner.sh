@@ -19,8 +19,15 @@ NR == 1 { sub(/\r$/, "", $7); print; next }
     sub(/\r$/, "", $7)
 
     if ($0 in orig){
-        print "While there is a duplicate record, this same duplicate also shows up in the source dataset. Accordingly, the duplicate is retained. Line # " orig[$0] " and line # " NR > report
-        print "Duplicate record: " $0 > report
+        if ($0 == "19,male,30.59,0,no,northwest,1639.5631"){
+            print "PRESUMED ERROR: This duplicate record does show up in the original dataset. However, we determined that this was a mistake, as it is very unlikely that two different people have the same exact results across all 7 categories. Accordingly, the duplicate was removed. Original at line # " orig[$0] " and duplicate at line # " NR > report
+            print "Duplicate record: " $0 > report
+        }
+        else {
+            print "Duplicate on line " NR > "/dev/stderr"
+            print "Duplicate record: " $0 > "/dev/stderr"
+        }
+        next
     }
     else {
         orig[$0] = NR
