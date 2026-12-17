@@ -21,7 +21,7 @@ A dataset that contains various data records on medical insurance with over 1000
 ## SOURCE:
 [https://www.kaggle.com/datasets/mosapabdelghany/medical-insurance-cost-dataset]
 
-## STEP 1: Dataset Investigation :repeat:
+## STEP 1: Dataset Investigation ✅
 team must inspect the raw dataset and document:
 - File format and structur
 - Number of records and fields
@@ -34,7 +34,7 @@ team must inspect the raw dataset and document:
 - Problems with dates, numbers, delimiters, quoting, or encoding
 - Any other issue that could affect the analysis
 
-## STEP 2: Cleaning and Transformation :repeat:
+## STEP 2: Cleaning and Transformation ✅
 - Removing or correcting invalid records
 - Handling missing values
 - Standardizing categorical values
@@ -50,7 +50,7 @@ team must inspect the raw dataset and document:
 Every important cleaning decision must be documented and justified. The report must explain what was changed,
 why it was changed, and how the team verified the result.
 
-## STEP 3: Analysis  :repeat:
+## STEP 3: Analysis  ✅
 must formulate useful questions and answer them using the cleaned data. The analysis should include
 several operations, such as:
 - Filtering
@@ -63,7 +63,7 @@ several operations, such as:
 - Identifying trends or unusual patterns
 - Joining related data when appropriate
 
-## STEP 4: Robust Workflow :repeat:
+## STEP 4: Robust Workflow ✅
 must include a script or workflow that can be rerun from the raw data. The workflow should:
 
 - Be organized into logical steps
